@@ -1,0 +1,26 @@
+import type { ReactNode } from 'react'
+
+export interface ComposerNoticeProps {
+  label: string
+  summary: string
+  expanded: boolean
+  onToggle(expanded: boolean, anchor: HTMLButtonElement): void
+  children?: ReactNode
+}
+
+/** Render directly in the elected conversation.composer slot. Never move or focus the editor. */
+export function ComposerNotice({ label, summary, expanded, onToggle, children }: ComposerNoticeProps) {
+  return <div className="diu-notice">
+    <style>{`
+      [data-slot="conversation.composer"]:has(> .diu-notice) > :has([data-slot="conversation.composer.bar"]) { display:contents!important }
+      .diu-notice { text-align:center; font:inherit }
+      .diu-notice > button { cursor:pointer; font:inherit; font-size:12px; background:none; border:0; padding:2px 8px; color:var(--dsw-alias-state-warn-primary); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+      .diu-notice > button:hover { text-decoration:underline }
+      .diu-notice > div { text-align:start }
+    `}</style>
+    <button type="button" aria-expanded={expanded} title={summary} onClick={e => onToggle(!expanded, e.currentTarget)}>
+      {label} · <bdi>{summary}</bdi> <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
+    </button>
+    {expanded && children != null && <div>{children}</div>}
+  </div>
+}
