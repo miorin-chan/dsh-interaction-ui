@@ -18,7 +18,7 @@
   正文作为 `children`，`bodyRef` 可用于恢复正文内的滚动位置。
   `feedback` 放错误文案，`footer` 放附加操作。
 - `actions` 默认随正文排版。
-  审批选择 `layout="detached-pair"`，把更安全的按钮放在首位，用 `data-primary=""` 明确标出主按钮。
+  中控台审批选择 `layout="detached-pair"`，把更安全的按钮放在首位，用 `data-primary=""` 明确标出主按钮。
   每个业务按钮指定 `type="button"`，点击时重新校验权限及请求身份。
 - `phase` 初始为 `ready`。提交阶段用 `submitting` 锁定操作。
   只有在调用方跨面板卸载保留提交锁时，才可开启 `allowCloseWhileSubmitting`，允许等待期间收起。
@@ -29,6 +29,8 @@
   卸载中断动画时不会调用该回调。`restoreFocus` 返回 `true` 表示调用方已安排焦点，否则组件尝试回到触发元素。
 - `ComposerNotice` 直接挂在已获选的 `conversation.composer` 插槽下。
   传入 `label`、`summary`、`expanded`、`onToggle` 和可选原生卡片。
+  将回调收到的按钮作为 `InteractionPanel` 的 `anchor`，面板会沿窗沿向上展开，操作栏始终在抽屉内。
+  原生卡片也可作为 `children` 在窗沿上方展开，保留原生键盘操作。
   普通提问使用 `tone="brand"` 跟随主题色，审批保留默认的 `warn` 警告色。
   省略 `onToggle` 时只显示状态文字，在等待宿主撤下已处理请求期间仍保留编辑器。
   它不操作消息、选区或请求，未接管时应由插件让出插槽。

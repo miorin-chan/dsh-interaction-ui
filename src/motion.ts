@@ -59,10 +59,22 @@ export function placeForm(view: Size, origin: Point) {
   }
 }
 
+/** Keep the entire launch strip clear of decisions, including in a split workspace. */
+export function placeDrawer(view: Size, row: Pick<DOMRect, 'left' | 'top' | 'width'>) {
+  const width = Math.max(0, Math.min(Math.max(280, row.width), view.width - edge * 2))
+  const bottom = clamp(row.top - 4, edge, view.height - edge)
+  return {
+    width, down: false, left: clamp(row.left + (row.width - width) / 2, edge, view.width - edge - width),
+    maxHeight: Math.max(0, bottom - edge), top: (height: number) => bottom - height,
+  }
+}
+
 export function createMotion(row: HTMLElement, event: PanelTrigger, panel: HTMLElement, actions?: HTMLElement) {
   const doc = panel.ownerDocument
   const win = doc.defaultView!
   const start = row.getBoundingClientRect()
+  const drawer = !!row.dataset?.diuDrawer && !actions
+  let drawerRect: Pick<DOMRect, 'left' | 'top' | 'width'> = start
   const pointer = event.detail > 0
   const dx = pointer ? event.clientX - start.left : start.width / 2
   const dy = pointer ? event.clientY - start.top : start.height / 2
@@ -106,7 +118,13 @@ export function createMotion(row: HTMLElement, event: PanelTrigger, panel: HTMLE
       }
     }
     const view = { width: doc.documentElement.clientWidth, height: doc.documentElement.clientHeight }
-    const detail = actions ? positionPair(actions, rect, view) : placeForm(view, origin)
+    // Hover and arrival move the button. The composer slot itself stays still.
+    if (drawer && row.parentElement && rect.width) {
+      drawerRect = { left: rect.left, width: rect.width, top: row.parentElement.getBoundingClientRect().top + row.offsetTop }
+    }
+    const detail = actions ? positionPair(actions, rect, view)
+      : drawer ? placeDrawer(view, drawerRect)
+      : placeForm(view, origin)
     down = detail.down
     panel.classList.toggle('short', detail.maxHeight < 212)
     panel.style.left = `${detail.left}px`
@@ -121,13 +139,13 @@ export function createMotion(row: HTMLElement, event: PanelTrigger, panel: HTMLE
   }
 
   async function play(closing: boolean) {
-    if (disposed || !pointer || doc.hidden || win.matchMedia('(prefers-reduced-motion: reduce)').matches || !panel.animate) {
+    if (disposed || (!drawer && !pointer) || doc.hidden || !panel.animate || win.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       cancel()
       return
     }
     const options: KeyframeAnimationOptions = closing
-      ? { duration: 110, easing: 'cubic-bezier(.34,0,.36,1)', fill: 'forwards' }
-      : { duration: 140, easing: 'cubic-bezier(.18,.79,.22,1)' }
+      ? { duration: drawer ? 200 : 110, easing: 'cubic-bezier(.34,0,.36,1)', fill: 'forwards' }
+      : { duration: drawer ? 280 : 140, easing: 'cubic-bezier(.18,.79,.22,1)' }
     function slide(el: HTMLElement, transform: string, clip: string) {
       const folded = { transform, clipPath: `inset(${clip} round 16px)`, opacity: 0 }
       const full: Keyframe = { transform: 'translate(0px, 0px)', clipPath: 'inset(0% 0% 0% 0% round 16px)', opacity: 1 }
@@ -146,7 +164,8 @@ export function createMotion(row: HTMLElement, event: PanelTrigger, panel: HTMLE
       return animation.finished
     }
     await Promise.allSettled([
-      slide(panel, `translateY(${down ? -24 : 24}px)`, down ? '0% 0% 90% 0%' : '90% 0% 0% 0%'),
+      drawer ? slide(panel, 'translateY(100%)', '0% 0% 100% 0%')
+        : slide(panel, `translateY(${down ? -24 : 24}px)`, down ? '0% 0% 90% 0%' : '90% 0% 0% 0%'),
       actions && slide(actions, `translateX(${reverse ? 16 : -16}px)`, reverse ? '0% 0% 0% 93%' : '0% 93% 0% 0%'),
     ])
   }

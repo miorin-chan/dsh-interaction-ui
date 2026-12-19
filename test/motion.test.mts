@@ -1,6 +1,39 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createMotion, needsStack, placeForm, placeReview } from '../dist/motion.js'
+import { createMotion, needsStack, placeDrawer, placeForm, placeReview } from '../dist/motion.js'
+
+test('drawers rise from the composer and keep the entire trigger clear on short and split screens', () => {
+  for (const [width, height, left, size] of [[320, 240, 16, 288], [390, 740, 16, 358], [1420, 900, 715, 452]]) {
+    const row = { left, top: height - 42, width: size }
+    const box = placeDrawer({ width, height }, row)
+    assert.equal(box.width, size)
+    assert.equal(box.left, left)
+    assert.equal(box.top(box.maxHeight), 10)
+    for (const h of [100, box.maxHeight]) assert.equal(box.top(h) + h, row.top - 4)
+  }
+})
+
+test('composer opens upward without pointer coordinates, reverses to its edge and respects reduced motion', async () => {
+  const calls: Keyframe[][] = []
+  let reduced = false
+  const view = { matchMedia: () => ({ matches: reduced }) }
+  const panel = {
+    ownerDocument: { defaultView: view },
+    animate(frames: Keyframe[]) {
+      calls.push(frames)
+      return { playState: 'finished', finished: Promise.resolve(), cancel() {} }
+    },
+  } as unknown as HTMLElement
+  const row = { dataset: { diuDrawer: 'brand' }, getBoundingClientRect: () => ({ left: 12, top: 580, width: 320, height: 44 }) } as unknown as HTMLElement
+  const motion = createMotion(row, { detail: 0, clientX: 0, clientY: 0 }, panel)
+  await motion.play(false)
+  await motion.play(true)
+  assert.equal(calls[0][0].transform, 'translateY(100%)')
+  assert.deepEqual(calls[1].at(-1), calls[0][0])
+  reduced = true
+  await motion.play(false)
+  assert.equal(calls.length, 2)
+})
 
 test('inline forms follow their anchor and stay inside narrow and short viewports', () => {
   for (const [width, height] of [[320, 568], [390, 240], [768, 640], [1440, 900]]) {

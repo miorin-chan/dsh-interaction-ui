@@ -56,7 +56,8 @@ export function InteractionPanel(props: InteractionPanelProps) {
   const [input] = useState(createInputGuard)
   const [click] = useState(createClickGuard)
   const label = useId()
-  const detached = layout === 'detached-pair'
+  const drawer = anchor.dataset.diuDrawer
+  const detached = !drawer && layout === 'detached-pair'
   const closing = phase === 'closing'
   const busy = phase === 'submitting' || closing
   const locked = closing || (phase === 'submitting' && !props.allowCloseWhileSubmitting)
@@ -76,6 +77,7 @@ export function InteractionPanel(props: InteractionPanelProps) {
     fx.position()
     const observer = new win.ResizeObserver(fx.position)
     observer.observe(surface)
+    if (drawer) observer.observe(anchor)
     if (actions) observer.observe(actions)
     win.addEventListener('resize', fx.position)
     void fx.play(false).then(() => {
@@ -88,7 +90,7 @@ export function InteractionPanel(props: InteractionPanelProps) {
       fx.dispose()
       modal.close()
     }
-  }, [anchor, clientX, clientY, detail, detached])
+  }, [anchor, clientX, clientY, detail, detached, drawer])
 
   useLayoutEffect(() => {
     // Disabling the focused action during submission can drop focus onto the document body.
@@ -118,7 +120,7 @@ export function InteractionPanel(props: InteractionPanelProps) {
   const actions = <div ref={bar} className="diu-actions" inert={!opened || busy} aria-busy={phase === 'submitting'}>
     {props.actions}
   </div>
-  return <dialog ref={dialog} aria-labelledby={label} className="diu-modal" data-phase={phase}
+  return <dialog ref={dialog} aria-labelledby={label} className="diu-modal" data-phase={phase} data-drawer={drawer}
     onCancel={e => { e.preventDefault(); requestClose('escape') }}
     onCompositionStart={() => input.start()}
     onCompositionEnd={() => input.end(performance.now())}
