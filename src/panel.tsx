@@ -19,6 +19,8 @@ export interface InteractionPanelProps {
   /** An independent bar with the first, safer action nearest the trigger. */
   layout?: 'inline' | 'detached-pair'
   phase: 'ready' | 'submitting' | 'expired' | 'closing'
+  /** Only for callers whose submission lock survives unmounting the panel. */
+  allowCloseWhileSubmitting?: boolean
   onRequestClose(reason: CloseReason): void
   onAfterClose(): void
   /** Return true when the caller handled focus, e.g. navigating away. */
@@ -57,6 +59,7 @@ export function InteractionPanel(props: InteractionPanelProps) {
   const detached = layout === 'detached-pair'
   const closing = phase === 'closing'
   const busy = phase === 'submitting' || closing
+  const locked = closing || (phase === 'submitting' && !props.allowCloseWhileSubmitting)
   const latest = useRef(props)
   useLayoutEffect(() => { latest.current = props })
 
@@ -110,7 +113,7 @@ export function InteractionPanel(props: InteractionPanelProps) {
   }, [closing, anchor, clientX, clientY, detail, detached])
 
   function requestClose(reason: CloseReason) {
-    if (!busy && !input.protectedInput(performance.now())) props.onRequestClose(reason)
+    if (!locked && !input.protectedInput(performance.now())) props.onRequestClose(reason)
   }
   const actions = <div ref={bar} className="diu-actions" inert={!opened || busy} aria-busy={phase === 'submitting'}>
     {props.actions}
@@ -131,12 +134,13 @@ export function InteractionPanel(props: InteractionPanelProps) {
       e.preventDefault()
       if (action === 'close') requestClose('escape')
     }}
-    onPointerDownCapture={e => click.press(!busy && (opened || e.target === e.currentTarget) ? e.target : null)}
+    onPointerDownCapture={e => click.press(!locked && (opened || e.target === e.currentTarget) ? e.target : null)}
     onPointerCancel={() => click.press(null)}
     onClickCapture={e => {
       const near = detached && !!motion.current?.insideOrigin(e.clientX, e.clientY)
       const confirming = input.protectedInput(performance.now()) && bar.current?.contains(e.target as Node)
-      if (!click.accept(e.target, e.detail, near) || busy || confirming) {
+      const blocked = busy && (locked || (e.target !== e.currentTarget && !(e.target as Element).closest('.diu-panel > header button')))
+      if (!click.accept(e.target, e.detail, near) || blocked || confirming) {
         e.preventDefault()
         e.stopPropagation()
       }
@@ -149,7 +153,7 @@ export function InteractionPanel(props: InteractionPanelProps) {
     <div ref={panel} className="diu-panel">
       <header>
         <h2 id={label} ref={heading} tabIndex={-1}>{props.title}</h2>
-        <button type="button" aria-label={props.closeLabel} disabled={busy} onClick={() => requestClose('button')}>
+        <button type="button" aria-label={props.closeLabel} disabled={locked} onClick={() => requestClose('button')}>
           <svg width="16" height="16" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 4 12 12M12 4 4 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
         </button>
       </header>

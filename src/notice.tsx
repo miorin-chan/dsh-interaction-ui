@@ -4,7 +4,8 @@ export interface ComposerNoticeProps {
   label: string
   summary: string
   expanded: boolean
-  onToggle(expanded: boolean, anchor: HTMLButtonElement): void
+  /** Omit for a passive status while the host is withdrawing a resolved request. */
+  onToggle?(expanded: boolean, anchor: HTMLButtonElement): void
   children?: ReactNode
 }
 
@@ -18,9 +19,9 @@ export function ComposerNotice({ label, summary, expanded, onToggle, children }:
       .diu-notice > button:hover { text-decoration:underline }
       .diu-notice > div { text-align:start }
     `}</style>
-    <button type="button" aria-expanded={expanded} title={summary} onClick={e => onToggle(!expanded, e.currentTarget)}>
+    {onToggle ? <button type="button" aria-expanded={expanded} title={summary} onClick={e => onToggle(!expanded, e.currentTarget)}>
       {label} · <bdi>{summary}</bdi> <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
-    </button>
+    </button> : <small role="status">{label}</small>}
     {expanded && children != null && <div>{children}</div>}
   </div>
 }

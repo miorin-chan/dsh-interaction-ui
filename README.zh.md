@@ -21,6 +21,7 @@
   审批选择 `layout="detached-pair"`，把更安全的按钮放在首位，用 `data-primary=""` 明确标出主按钮。
   每个业务按钮指定 `type="button"`，点击时重新校验权限及请求身份。
 - `phase` 初始为 `ready`。提交阶段用 `submitting` 锁定操作。
+  只有在调用方跨面板卸载保留提交锁时，才可开启 `allowCloseWhileSubmitting`，允许等待期间收起。
   失败时回到 `ready` 并传入反馈。
   撤回后改用 `expired`，调用方移除决定按钮，仅保留关闭入口。
 - `onRequestClose` 只通知 `escape`、`outside` 或 `button`。
@@ -28,6 +29,7 @@
   卸载中断动画时不会调用该回调。`restoreFocus` 返回 `true` 表示调用方已安排焦点，否则组件尝试回到触发元素。
 - `ComposerNotice` 直接挂在已获选的 `conversation.composer` 插槽下。
   传入 `label`、`summary`、`expanded`、`onToggle` 和可选原生卡片。
+  省略 `onToggle` 时只显示状态文字，在等待宿主撤下已处理请求期间仍保留编辑器。
   它不操作消息、选区或请求，未接管时应由插件让出插槽。
 
 定位、动画与键盘策略是组件内部实现。
