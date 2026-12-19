@@ -28,15 +28,25 @@ export function placeReview(view: Size, origin: Point, bar: Size, stacked = fals
   const lower = Math.max(barY + bar.height + 8, y + 28)
   const above = upper - edge
   const below = bottom - lower
-  const beside = Math.max(x + 24, barX + bar.width + 10)
-  const side = Math.max(above, below) < 222 && right - beside >= 290
+  const besideRight = Math.max(x + 24, barX + bar.width + 10)
+  const besideLeftEnd = Math.min(x - 24, barX - 10)
+  const shortVertical = Math.max(above, below) < 222
+  const sideRight = shortVertical && right - besideRight >= 290
+  const sideLeft = shortVertical && !sideRight && besideLeftEnd - edge >= 290
+  const side = sideRight || sideLeft
   const down = !side && above < 220 && below > above
-  const left = side ? beside : edge
+  const width = sideRight ? Math.min(452, right - besideRight)
+    : sideLeft ? Math.min(452, besideLeftEnd - edge)
+    : Math.min(452, right - edge)
+  const clusterCenter = (x + barX + bar.width / 2) / 2
+  const left = sideRight ? besideRight
+    : sideLeft ? besideLeftEnd - width
+    : clamp(clusterCenter - width / 2, edge, right - width)
   const maxHeight = Math.max(0, side ? bottom - edge : down ? below : above)
   return {
     actions: { left: barX, top: barY, reverse, tight, columnReverse: stacked && barAbove },
     panel: {
-      left, width: Math.min(452, right - left), maxHeight, down,
+      left, width, maxHeight, down,
       top: (height: number) => side ? clamp(y - height + bar.height / 2, edge, bottom - height)
         : down ? lower : upper - height,
     },

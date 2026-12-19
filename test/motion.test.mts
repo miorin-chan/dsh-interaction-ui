@@ -108,11 +108,24 @@ test('edge, center and mirrored taps keep both surfaces clear and Reject nearer'
           assert.ok(panel.left >= 10 && panel.left + panel.width <= width - 10)
           assert.ok(panelTop >= 10 && panelBottom <= height - 10)
           assert.ok(distance(panel.left, panelTop, panel.left + panel.width, panelBottom) > 22)
-          assert.ok(panel.left >= right + 8 || panelBottom <= top - 8 || panelTop >= bottom + 8)
+          assert.ok(panel.left >= right + 8 || panel.left + panel.width <= left - 8 || panelBottom <= top - 8 || panelTop >= bottom + 8)
         }
       }
     }
   }
+})
+
+test('right-edge triggers anchor the review panel beside the trigger instead of pinning to the far left', () => {
+  const origin = { x: 1220, y: 520 }
+  const { actions, panel } = placeReview(desktop, origin, buttons)
+  assert.equal(actions.reverse, true)
+  assert.equal(panel.width, 452)
+  assert.equal(panel.left, desktop.width - 10 - 452)
+  assert.equal(panel.top(240) + 240, actions.top - 8)
+
+  const shortRight = placeReview({ width: 740, height: 320 }, { x: 660, y: 164 }, buttons)
+  assert.ok(shortRight.panel.left + shortRight.panel.width <= shortRight.actions.left - 8)
+  assert.equal(shortRight.panel.maxHeight, 300)
 })
 
 test('keyboard activation uses the row center, and reduced motion skips animation', async () => {
