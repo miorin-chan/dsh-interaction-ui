@@ -29,6 +29,7 @@
   卸载中断动画时不会调用该回调。`restoreFocus` 返回 `true` 表示调用方已安排焦点，否则组件尝试回到触发元素。
 - `ComposerNotice` 直接挂在已获选的 `conversation.composer` 插槽下。
   传入 `label`、`summary`、`expanded`、`onToggle` 和可选原生卡片。
+  普通提问使用 `tone="brand"` 跟随主题色，审批保留默认的 `warn` 警告色。
   省略 `onToggle` 时只显示状态文字，在等待宿主撤下已处理请求期间仍保留编辑器。
   它不操作消息、选区或请求，未接管时应由插件让出插槽。
 
