@@ -32,9 +32,9 @@
   ],
   "scripts": {
     "build": "node scripts/build.mts",
-    "test": "npm run build && node --test",
-    "check": "npm test && node scripts/build.mts --check",
-    "prepare": "npm run build 1>&2"
+    "test": "pnpm run build && node --test",
+    "check": "pnpm test && node scripts/build.mts --check",
+    "prepare": "pnpm run build 1>&2"
   },
   "peerDependencies": {
     "react": "^19.0.0"
