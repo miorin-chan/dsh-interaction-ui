@@ -31,9 +31,9 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/build.mts",
     "test": "npm run build && node --test",
-    "check": "npm test",
+    "check": "npm test && node scripts/build.mts --check",
     "prepare": "npm run build 1>&2"
   },
   "peerDependencies": {
