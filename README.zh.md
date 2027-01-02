@@ -3,7 +3,7 @@
 [English](README.md) · [产品设计](DESIGN.md)
 
 `@miorin/dsh-interaction-ui` 作为开发依赖打入插件，React 19 由宿主提供。
-在本仓库运行 `pnpm install --frozen-lockfile` 和 `npm run check`。
+在本仓库运行 `pnpm install --frozen-lockfile` 和 `pnpm run check`。
 在调用方重新安装本地文件依赖并构建客户端。
 本包不注册 DSH 服务、插槽或答复通道。
 
